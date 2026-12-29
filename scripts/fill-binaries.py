@@ -17,7 +17,9 @@ def main():
     binaries = {}
     for archive in sorted(DIST.glob("winc-task-manager-*.zip")):
         parts = archive.stem.split("-")
-        platform, arch = parts[-3], parts[-1]
+        platform, arch = parts[-2], parts[-1]
+        platform = {"darwin": "macos"}.get(platform, platform)
+        arch = {"amd64": "x64"}.get(arch, arch)
         key = f"{platform}-{arch}"
         data = archive.read_bytes()
         binaries[key] = {
