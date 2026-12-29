@@ -1,0 +1,41 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "code",
+  "license": "MIT",
+  "id": "heqyu.task-manager",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "1.0.0",
+  "winc": ">=0.4.0",
+  "categories": ["tools"],
+  "permissions": [
+    "process",
+    "terminals",
+    { "kind": "file", "scope": "all" }
+  ],
+  "main": {
+    "command": {
+      "default": "${plugin:dir}/.winc-bin/winc-task-manager",
+      "windows": "${plugin:dir}/.winc-bin/winc-task-manager.exe"
+    },
+    "platforms": ["macos", "linux", "windows"],
+    "files": [
+      "icons/star.svg",
+      "icons/star-filled.svg",
+      "locales/en-US.json",
+      "locales/zh-CN.json"
+    ],
+    "binaries": {}
+  },
+  "contributes": {
+    "pages": [
+      {
+        "id": "tasks",
+        "title": "%page.tasks.title%",
+        "where": "sidebar",
+        "icon": "winc:task"
+      }
+    ]
+  }
+}
