@@ -7,8 +7,9 @@ Sidebar task manager plugin for [Winc](https://github.com/DEEIX-AI/Winc): lists 
 file and filter actions. Plugin ID: `heqyu.task-manager`.
 
 The plugin source lives in [`plugins/task-manager/`](plugins/task-manager/). Prebuilt binaries for
-macOS, Linux and Windows (x64 and arm64) are built from that source with
-[`scripts/build.sh`](scripts/build.sh) and published on the `v*` releases.
+macOS, Linux and Windows (x64 and arm64) are built from that source by
+[`.github/workflows/build.yml`](.github/workflows/build.yml) on each `v*` tag and published on the
+corresponding release.
 
 ## Install
 

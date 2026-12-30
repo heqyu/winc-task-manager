@@ -86,7 +86,7 @@ func shellWords() []string {
 		}
 	}
 	if isWindows() {
-		return []string{"cmd.exe"}
+		return []string{"powershell.exe"}
 	}
 	return []string{"/bin/sh"}
 }
@@ -147,11 +147,16 @@ func terminalParams(task Task) map[string]any {
 		}
 		sort.Strings(keys)
 		parts := make([]string, 0, len(inline))
-		if isWindows() && (strings.Contains(program, "cmd") || strings.Contains(program, "powershell") || strings.Contains(program, "pwsh")) {
+		if isWindows() && strings.Contains(program, "cmd") {
 			for _, k := range keys {
 				parts = append(parts, `set "`+k+"="+inline[k]+`"`)
 			}
 			line = strings.Join(parts, " && ") + " && " + line
+		} else if isWindows() && (strings.Contains(program, "powershell") || strings.Contains(program, "pwsh")) {
+			for _, k := range keys {
+				parts = append(parts, "$env:"+k+"='"+strings.ReplaceAll(inline[k], "'", "''")+"'")
+			}
+			line = strings.Join(parts, "; ") + "; " + line
 		} else {
 			for _, k := range keys {
 				parts = append(parts, k+"="+quoteArg(inline[k]))
@@ -264,12 +269,36 @@ func resolvePlan(configs []Task, target string) ([][]Task, error) {
 	return result, nil
 }
 
-func onWait(tid int64) {
+func exitFailed(result map[string]any, failure any) bool {
+	if failure != nil {
+		return true
+	}
+	if result == nil {
+		return false
+	}
+	if code, ok := result["code"]; ok && code != nil && intOf(code) != 0 {
+		return true
+	}
+	if signal, ok := result["signal"]; ok && signal != nil {
+		return true
+	}
+	return false
+}
+
+func onWait(tid int64, result map[string]any, failure any) {
+	name, ok := state.TerminalTasks[tid]
+	if !ok {
+		return
+	}
 	delete(state.TerminalTasks, tid)
-	for name, active := range state.Running {
+	for taskName, active := range state.Running {
 		if active == tid {
-			delete(state.Running, name)
+			delete(state.Running, taskName)
 		}
+	}
+	if exitFailed(result, failure) {
+		state.RunFailed = true
+		report(tr("dep_failed", "name", name), "error")
 	}
 	stageDone()
 	renderToolbar()
@@ -281,6 +310,7 @@ func onOpen(task Task, result map[string]any, failure any) {
 		if failure != nil {
 			reason = fmtFailure(failure)
 		}
+		state.RunFailed = true
 		report(task.Name+": "+reason, "error")
 		stageDone()
 		renderTree()
@@ -290,7 +320,7 @@ func onOpen(task Task, result map[string]any, failure any) {
 	state.Running[task.Name] = tid
 	state.TerminalTasks[tid] = task.Name
 	request("winc/waitTerminal", map[string]any{"id": tid}, func(res map[string]any, err any) {
-		onWait(tid)
+		onWait(tid, res, err)
 	})
 	renderToolbar()
 	renderTree()
@@ -309,6 +339,12 @@ func fmtFailure(value any) string {
 }
 
 func stageDone() {
+	if state.RunFailed {
+		state.RunQueue = nil
+		state.RunFailed = false
+		renderTree()
+		return
+	}
 	if state.StageRemaining <= 0 {
 		return
 	}
@@ -363,5 +399,6 @@ func runTask(name string) {
 	}
 	state.RunQueue = stages
 	state.RunIndex = 0
+	state.RunFailed = false
 	runNextStage()
 }

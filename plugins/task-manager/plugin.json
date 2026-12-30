@@ -6,7 +6,7 @@
   "id": "heqyu.task-manager",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "winc": ">=0.4.0",
   "categories": [
     "tools"
@@ -35,38 +35,7 @@
       "locales/en-US.json",
       "locales/zh-CN.json"
     ],
-    "binaries": {
-      "linux-arm64": {
-        "url": "https://github.com/heqyu/winc-task-manager/releases/download/v1.0.0/winc-task-manager-linux-arm64.zip",
-        "sha256": "7023c14fa012b8410f8ed77cbdc775e41ad7b9b63532165a50e9fa669b013855",
-        "size": 1015072
-      },
-      "linux-x64": {
-        "url": "https://github.com/heqyu/winc-task-manager/releases/download/v1.0.0/winc-task-manager-linux-amd64.zip",
-        "sha256": "33140a1655e8309cca77f4be3636fcab95de54afbd85b035082fd8964180b11c",
-        "size": 1115201
-      },
-      "macos-arm64": {
-        "url": "https://github.com/heqyu/winc-task-manager/releases/download/v1.0.0/winc-task-manager-darwin-arm64.zip",
-        "sha256": "3ecece65c4cd0531fba19d2aca3679b2a69fb77bc14999bef4b25c80f5dde379",
-        "size": 1046533
-      },
-      "macos-x64": {
-        "url": "https://github.com/heqyu/winc-task-manager/releases/download/v1.0.0/winc-task-manager-darwin-amd64.zip",
-        "sha256": "8210ab404a7ac29b7e328d7575c323cbc00704444ebd85698922413537de2002",
-        "size": 1129174
-      },
-      "windows-arm64": {
-        "url": "https://github.com/heqyu/winc-task-manager/releases/download/v1.0.0/winc-task-manager-windows-arm64.zip",
-        "sha256": "ce4d397709201288725a72fed5ac280dd1967ef955fe04ffb8fccbadc75d5032",
-        "size": 1049024
-      },
-      "windows-x64": {
-        "url": "https://github.com/heqyu/winc-task-manager/releases/download/v1.0.0/winc-task-manager-windows-amd64.zip",
-        "sha256": "20ac2c4bdba71bc3da4ef1853fcdc9615779c82aa9d3ede4fe86679f0b3c4b4e",
-        "size": 1164421
-      }
-    }
+    "binaries": {}
   },
   "contributes": {
     "pages": [

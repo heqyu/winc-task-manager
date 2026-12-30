@@ -19,11 +19,15 @@ var texts = map[string]map[string]string{
 		"unfavorite":     "取消收藏",
 		"goto":           "转到文件",
 		"refresh":        "刷新",
+		"cancel":         "取消",
 		"filter":         "筛选任务...",
 		"empty":          "在 .winc/run.json 的 configurations 中添加任务",
 		"no_workspace":   "请先打开一个工作区",
 		"no_config":      "找不到 .winc/run.json",
 		"pick":           "选择要运行的任务",
+		"confirm_title":  "确认运行任务",
+		"confirm_run":    "运行「{name}」",
+		"dep_failed":     "任务「{name}」失败，已停止后续任务",
 		"tip":            "命令行：{line}\n工作目录：{cwd}{env}{deps}\n单击选中，双击运行",
 		"run_tip":        "运行「{name}」",
 		"terminal_tip":   "查看「{name}」的终端",
@@ -41,11 +45,15 @@ var texts = map[string]map[string]string{
 		"unfavorite":     "Unfavorite",
 		"goto":           "Go to File",
 		"refresh":        "Refresh",
+		"cancel":         "Cancel",
 		"filter":         "Filter tasks...",
 		"empty":          "Add tasks under configurations in .winc/run.json",
 		"no_workspace":   "Open a workspace first",
 		"no_config":      ".winc/run.json not found",
 		"pick":           "Select a task to run",
+		"confirm_title":  "Confirm running task",
+		"confirm_run":    "Run \"{name}\"",
+		"dep_failed":     "Task \"{name}\" failed; remaining tasks stopped",
 		"tip":            "Command: {line}\nCwd: {cwd}{env}{deps}\nClick to select, double-click to run",
 		"run_tip":        "Run \"{name}\"",
 		"terminal_tip":   "Show terminal of \"{name}\"",
@@ -242,14 +250,14 @@ func loadTasks(root string) []Task {
 				task.Env[k] = fmt.Sprint(v)
 			}
 		}
-		if deps, ok := obj["depends_on"].([]any); ok {
+		if deps, ok := obj["dependsOn"].([]any); ok {
 			for _, dep := range deps {
 				if s, ok := dep.(string); ok {
 					task.DependsOn = append(task.DependsOn, s)
 				}
 			}
 		}
-		if textOf(obj["depends_order"]) == "sequence" {
+		if textOf(obj["dependsOrder"]) == "sequence" {
 			task.DependsOrder = "sequence"
 		}
 		tasks = append(tasks, task)

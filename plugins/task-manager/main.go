@@ -42,6 +42,7 @@ type State struct {
 	RunQueue       [][]Task
 	RunIndex       int
 	StageRemaining int
+	RunFailed      bool
 	LastClickItem  string
 	LastClickAt    time.Time
 	NextID         int64
@@ -212,9 +213,7 @@ func handleMessage(msg map[string]any) bool {
 		}
 	case "winc/terminalExited":
 		if id := intOf(params["id"]); id > 0 {
-			if _, ok := state.TerminalTasks[id]; ok {
-				onWait(id)
-			}
+			onWait(id, params, nil)
 		}
 	case "winc/exit":
 		return true

@@ -166,7 +166,6 @@ func declareCommands() {
 
 func refresh() {
 	state.Tasks = loadTasks(state.Workspace)
-	loadPersisted()
 	names := map[string]bool{}
 	for _, t := range state.Tasks {
 		names[t.Name] = true
@@ -174,13 +173,6 @@ func refresh() {
 	if !names[taskFromItem(state.Selected)] {
 		state.Selected = ""
 	}
-	kept := make([]string, 0, len(state.Favorites))
-	for _, name := range state.Favorites {
-		if names[name] {
-			kept = append(kept, name)
-		}
-	}
-	state.Favorites = kept
 	renderAll()
 }
 
@@ -223,6 +215,24 @@ func showTerminal(name string) {
 	}
 }
 
+func confirmAndRun(name string) {
+	task, ok := taskByName(name)
+	if !ok {
+		return
+	}
+	items := []any{
+		map[string]any{"label": tr("confirm_run", "name", name), "detail": commandLine(task)},
+		map[string]any{"label": tr("cancel")},
+	}
+	request("winc/showPick", map[string]any{"title": tr("confirm_title"), "items": items},
+		func(result map[string]any, failure any) {
+			if failure != nil || result == nil || intOf(result["index"]) != 0 {
+				return
+			}
+			runTask(name)
+		})
+}
+
 func pickTask() {
 	if len(state.Tasks) == 0 {
 		report(tr("no_config"), "warning")
@@ -240,7 +250,7 @@ func pickTask() {
 			}
 			index := intOf(result["index"])
 			if index >= 0 && index < int64(len(tasks)) {
-				runTask(tasks[index].Name)
+				confirmAndRun(tasks[index].Name)
 			}
 		})
 }
@@ -255,7 +265,7 @@ func handleClick(params map[string]any) {
 		state.Selected = item
 		if double {
 			renderTree()
-			runTask(name)
+			confirmAndRun(name)
 		} else {
 			renderToolbar()
 			renderTree()
@@ -266,7 +276,7 @@ func handleClick(params map[string]any) {
 	switch textOf(params["id"]) {
 	case "run":
 		if name != "" {
-			runTask(name)
+			confirmAndRun(name)
 		}
 	case "showterm":
 		if name != "" {
